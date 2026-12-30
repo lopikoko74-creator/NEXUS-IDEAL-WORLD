@@ -7,7 +7,7 @@ extends CharacterBody3D
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pitch: float = 0.0
-@onready var camera: Camera3D = $Camera3D
+@onready var camera: Camera3D = $CameraPivot/Camera3D
 
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
