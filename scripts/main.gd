@@ -23,6 +23,7 @@ func _setup_input() -> void:
     _bind_key("sprint", KEY_SHIFT)
     _bind_key("interact", KEY_E)
     _bind_key("save_game", KEY_F5)
+    _bind_key("attack", KEY_F)
 
 func _bind_key(action: StringName, key: Key) -> void:
     if not InputMap.has_action(action):
@@ -70,6 +71,7 @@ func _build_world() -> void:
     _add_fragment(Vector3(6, 0.8, -15), 0)
     _add_fragment(Vector3(-7, 0.8, -25), 1)
     _add_fragment(Vector3(3, 0.8, -38), 2)
+    _add_enemy(Vector3(0, 0, -29))
 
 func _add_box(node_name: String, position: Vector3, size: Vector3, color: Color) -> StaticBody3D:
     var body := StaticBody3D.new()
@@ -208,6 +210,30 @@ func _add_fragment(position: Vector3, fragment_id: int) -> void:
     collision.shape = shape
     fragment.add_child(collision)
     add_child(fragment)
+
+func _add_enemy(position: Vector3) -> void:
+    var enemy := CharacterBody3D.new()
+    enemy.name = "ArchiveSentinel"
+    enemy.position = position
+    enemy.set_script(preload("res://scripts/enemy.gd"))
+    var collision := CollisionShape3D.new()
+    var shape := CapsuleShape3D.new()
+    shape.radius = 0.48
+    shape.height = 1.9
+    collision.shape = shape
+    enemy.add_child(collision)
+    var visual := MeshInstance3D.new()
+    var mesh := CapsuleMesh.new()
+    mesh.radius = 0.48
+    mesh.height = 1.9
+    visual.mesh = mesh
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.55, 0.16, 0.19)
+    material.emission_enabled = true
+    material.emission = Color(0.20, 0.015, 0.02)
+    visual.material_override = material
+    enemy.add_child(visual)
+    add_child(enemy)
 
 func _spawn_player() -> void:
     player = CharacterBody3D.new()
