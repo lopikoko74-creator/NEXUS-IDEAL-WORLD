@@ -1,11 +1,13 @@
 extends CanvasLayer
 
 var quest_label: Label
+var health_label: Label
 var hint_label: Label
 var inventory_label: Label
 var toast_label: Label
 
 func _ready() -> void:
+    add_to_group("hud")
     _build()
     GameState.state_changed.connect(refresh)
     refresh()
@@ -31,6 +33,9 @@ func _build() -> void:
     title.add_theme_color_override("font_color", Color(0.55, 0.82, 0.98))
     stack.add_child(title)
 
+    health_label = Label.new()
+    health_label.add_theme_font_size_override("font_size", 15)
+    stack.add_child(health_label)
     quest_label = Label.new()
     quest_label.add_theme_font_size_override("font_size", 15)
     stack.add_child(quest_label)
@@ -41,7 +46,7 @@ func _build() -> void:
     stack.add_child(inventory_label)
 
     hint_label = Label.new()
-    hint_label.text = "WASD движение  •  SHIFT бег  •  SPACE прыжок  •  E взаимодействие  •  F5 сохранить"
+    hint_label.text = "WASD движение • SHIFT бег • SPACE прыжок • E взаимодействие • F атака • F5 сохранить"
     hint_label.position = Vector2(18, -42)
     hint_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
     hint_label.add_theme_font_size_override("font_size", 13)
@@ -70,6 +75,7 @@ func _style() -> StyleBox:
 func refresh() -> void:
     if quest_label == null:
         return
+    health_label.text = "Здоровье: %d / %d" % [GameState.health, GameState.MAX_HEALTH]
     quest_label.text = GameState.get_quest_text()
     inventory_label.text = "Инвентарь: осколки памяти %d/3" % GameState.fragments_collected
 
