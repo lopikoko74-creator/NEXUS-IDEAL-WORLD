@@ -13,9 +13,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Godot
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y godot
+      - name: Set up Godot 4
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
       - name: Validate project import
         run: godot --headless --editor --path . --quit
