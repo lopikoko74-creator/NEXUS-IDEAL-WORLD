@@ -5,6 +5,7 @@ signal state_changed
 const SAVE_PATH := "user://nexus_ideal_world_save.json"
 var quest_stage: int = 0
 var fragments_collected: int = 0
+var collected_fragment_ids: Array[int] = []
 var inventory: Dictionary = {}
 var saved_position: Vector3 = Vector3(0, 1.2, 5)
 
@@ -17,10 +18,11 @@ func start_first_quest() -> void:
         state_changed.emit()
         save_game(saved_position)
 
-func collect_fragment() -> bool:
-    if quest_stage != 1 or fragments_collected >= 3:
+func collect_fragment(fragment_id: int) -> bool:
+    if quest_stage != 1 or collected_fragment_ids.has(fragment_id):
         return false
-    fragments_collected += 1
+    collected_fragment_ids.append(fragment_id)
+    fragments_collected = collected_fragment_ids.size()
     inventory["Осколок памяти"] = fragments_collected
     if fragments_collected >= 3:
         quest_stage = 2
@@ -45,6 +47,7 @@ func save_game(player_position: Vector3) -> void:
         "version": 1,
         "quest_stage": quest_stage,
         "fragments_collected": fragments_collected,
+        "collected_fragment_ids": collected_fragment_ids,
         "inventory": inventory,
         "player_position": [player_position.x, player_position.y, player_position.z]
     }
@@ -70,7 +73,11 @@ func load_game() -> bool:
         push_warning("Версия сохранения не поддерживается.")
         return false
     quest_stage = clampi(int(data.get("quest_stage", 0)), 0, 2)
-    fragments_collected = clampi(int(data.get("fragments_collected", 0)), 0, 3)
+    var loaded_ids: Array = data.get("collected_fragment_ids", [])
+    collected_fragment_ids.clear()
+    for fragment_id in loaded_ids:
+        collected_fragment_ids.append(int(fragment_id))
+    fragments_collected = clampi(collected_fragment_ids.size(), 0, 3)
     inventory = data.get("inventory", {})
     var position_data: Array = data.get("player_position", [0.0, 1.2, 5.0])
     if position_data.size() == 3:
@@ -81,6 +88,7 @@ func load_game() -> bool:
 func reset_progress() -> void:
     quest_stage = 0
     fragments_collected = 0
+    collected_fragment_ids.clear()
     inventory.clear()
     saved_position = Vector3(0, 1.2, 5)
     if FileAccess.file_exists(SAVE_PATH):
