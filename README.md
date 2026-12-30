@@ -6,7 +6,9 @@ A story-driven 3D RPG prototype inspired by the themes and atmosphere of the *Id
 - Third-person controller: WASD, sprint, jump, mouse camera.
 - Interact with NPCs and objects using E.
 - First quest: speak to the Guide and collect three Memory Fragments around the town.
-- Quest and inventory HUD.
+- Quest, inventory and health HUD.
+- First combat encounter: an archive sentinel that pursues and attacks the player.
+- Melee attack with cooldown, enemy health and knockout/respawn handling.
 - Persistent save data, restored player position and quest progress.
 - Procedurally assembled town square, houses, archive landmark, trees and lamps.
 - Lightweight Godot 4 Compatibility renderer for older GPUs.
@@ -15,7 +17,7 @@ A story-driven 3D RPG prototype inspired by the themes and atmosphere of the *Id
 1. Install Godot 4.3 or newer.
 2. Import project.godot.
 3. Press F5 or click Run Project.
-4. Controls: WASD, Shift, Space, mouse, E, F5. Escape releases the mouse.
+4. Controls: WASD, Shift, Space, mouse, E to interact, F to attack, F5 to save. Escape releases the mouse.
 
 ## Save data
 The game stores progress in Godot user data at user://nexus_ideal_world_save.json. F5 saves the current player position and quest progress. The game also saves after quest progress changes and when the window closes.
