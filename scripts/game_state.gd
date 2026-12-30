@@ -1,0 +1,88 @@
+extends Node
+
+signal state_changed
+
+const SAVE_PATH := "user://nexus_ideal_world_save.json"
+var quest_stage: int = 0
+var fragments_collected: int = 0
+var inventory: Dictionary = {}
+var saved_position: Vector3 = Vector3(0, 1.2, 5)
+
+func _ready() -> void:
+    load_game()
+
+func start_first_quest() -> void:
+    if quest_stage == 0:
+        quest_stage = 1
+        state_changed.emit()
+        save_game(saved_position)
+
+func collect_fragment() -> bool:
+    if quest_stage != 1 or fragments_collected >= 3:
+        return false
+    fragments_collected += 1
+    inventory["Осколок памяти"] = fragments_collected
+    if fragments_collected >= 3:
+        quest_stage = 2
+    state_changed.emit()
+    save_game(saved_position)
+    return true
+
+func get_quest_text() -> String:
+    match quest_stage:
+        0:
+            return "Задание: поговорите с проводником"
+        1:
+            return "Задание: найдите осколки памяти (%d/3)" % fragments_collected
+        2:
+            return "Задание выполнено: осколки собраны"
+        _:
+            return "Нет активных заданий"
+
+func save_game(player_position: Vector3) -> void:
+    saved_position = player_position
+    var data := {
+        "version": 1,
+        "quest_stage": quest_stage,
+        "fragments_collected": fragments_collected,
+        "inventory": inventory,
+        "player_position": [player_position.x, player_position.y, player_position.z]
+    }
+    var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+    if file == null:
+        push_warning("Не удалось открыть файл сохранения: %s" % FileAccess.get_open_error())
+        return
+    file.store_string(JSON.stringify(data, "\t"))
+
+func load_game() -> bool:
+    if not FileAccess.file_exists(SAVE_PATH):
+        return false
+    var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+    if file == null:
+        push_warning("Не удалось прочитать сохранение.")
+        return false
+    var parsed: Variant = JSON.parse_string(file.get_as_text())
+    if typeof(parsed) != TYPE_DICTIONARY:
+        push_warning("Файл сохранения повреждён или имеет неверный формат.")
+        return false
+    var data: Dictionary = parsed
+    if int(data.get("version", 0)) != 1:
+        push_warning("Версия сохранения не поддерживается.")
+        return false
+    quest_stage = clampi(int(data.get("quest_stage", 0)), 0, 2)
+    fragments_collected = clampi(int(data.get("fragments_collected", 0)), 0, 3)
+    inventory = data.get("inventory", {})
+    var position_data: Array = data.get("player_position", [0.0, 1.2, 5.0])
+    if position_data.size() == 3:
+        saved_position = Vector3(float(position_data[0]), float(position_data[1]), float(position_data[2]))
+    state_changed.emit()
+    return true
+
+func reset_progress() -> void:
+    quest_stage = 0
+    fragments_collected = 0
+    inventory.clear()
+    saved_position = Vector3(0, 1.2, 5)
+    if FileAccess.file_exists(SAVE_PATH):
+        DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+    state_changed.emit()
