@@ -1,28 +1,32 @@
 # NEXUS: IDEAL WORLD
 
-A 3D story-driven RPG prototype inspired by the themes and atmosphere of the *Ideal World* season.
+A story-driven 3D RPG prototype inspired by the themes and atmosphere of the *Ideal World* season. This repository contains original prototype dialogue and placeholder geometry, not extracted show assets.
 
-## Current prototype
-- Godot 4 project using the Compatibility renderer.
-- Procedurally assembled outdoor test area.
-- Third-person player controller.
-- WASD movement, Shift sprint, Space jump, mouse camera, Escape cursor toggle.
-- Placeholder guide NPC marker.
+## Playable vertical slice
+- Third-person controller: WASD, sprint, jump, mouse camera.
+- Interact with NPCs and objects using E.
+- First quest: speak to the Guide and collect three Memory Fragments around the town.
+- Quest and inventory HUD.
+- Persistent save data, restored player position and quest progress.
+- Procedurally assembled town square, houses, archive landmark, trees and lamps.
+- Lightweight Godot 4 Compatibility renderer for older GPUs.
 
-## Run
+## Run locally
 1. Install Godot 4.3 or newer.
-2. Import this repository's `project.godot`.
-3. Press F6/F5 or run the project.
+2. Import project.godot.
+3. Press F5 or click Run Project.
+4. Controls: WASD, Shift, Space, mouse, E, F5. Escape releases the mouse.
 
-## Development principles
-- Build a playable vertical slice before expanding content.
-- Keep placeholder assets lightweight and replace them with original assets.
-- Treat the source season as inspiration; use original dialogue, quests, and assets unless licensed materials are provided.
+## Save data
+The game stores progress in Godot user data at user://nexus_ideal_world_save.json. F5 saves the current player position and quest progress. The game also saves after quest progress changes and when the window closes.
 
-## Roadmap
-1. Player and world prototype.
-2. Interaction and dialogue system.
-3. Quest state and save/load.
-4. Combat, inventory, and progression.
-5. Story chapter one and original locations.
-6. Windows release pipeline.
+## Development roadmap
+1. Playable town and first quest (current).
+2. Dialogue branching, quest journal and robust save slots.
+3. Combat, enemies, equipment and character progression.
+4. Larger explorable regions, interiors and story chapters.
+5. Audio, original character art, animation and polish.
+6. Automated Windows export and release packages.
+
+## CI
+GitHub Actions imports the project in headless mode with Godot 4.3.
