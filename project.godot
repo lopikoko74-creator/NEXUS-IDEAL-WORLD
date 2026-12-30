@@ -1,12 +1,15 @@
 ; Engine configuration file.
-; NEXUS: IDEAL WORLD - first playable prototype
+; NEXUS: IDEAL WORLD - playable vertical slice
 config_version=5
 
 [application]
 config/name="NEXUS: IDEAL WORLD"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
-config/description="A 3D story-driven RPG prototype inspired by the themes of Ideal World."
+config/description="A story-driven 3D RPG prototype inspired by the themes and atmosphere of Ideal World."
+
+[autoload]
+GameState="*res://scripts/game_state.gd"
 
 [display]
 window/size/viewport_width=1280
