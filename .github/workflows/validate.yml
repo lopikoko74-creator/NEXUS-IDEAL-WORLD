@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  headless-import:
+  headless-validation:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -18,5 +18,7 @@ jobs:
         with:
           version: 4.3.0
           use-dotnet: false
-      - name: Validate project import
+      - name: Import project and parse resources
         run: godot --headless --editor --path . --quit
+      - name: Launch game scene headlessly
+        run: godot --headless --path . --quit-after 5
