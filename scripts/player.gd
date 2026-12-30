@@ -23,6 +23,11 @@ func _unhandled_input(event: InputEvent) -> void:
         camera.rotation.x = camera_pitch
 
 func _physics_process(delta: float) -> void:
+    var dialogue_ui := get_tree().get_first_node_in_group("dialogue_ui")
+    if dialogue_ui and dialogue_ui.visible:
+        velocity = Vector3.ZERO
+        return
+
     if not is_on_floor():
         velocity.y -= gravity * delta
     if Input.is_action_just_pressed("jump") and is_on_floor():
@@ -38,6 +43,7 @@ func _physics_process(delta: float) -> void:
         velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
         velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
     move_and_slide()
+
     if Input.is_action_just_pressed("interact"):
         _try_interact()
     if Input.is_action_just_pressed("save_game"):
@@ -51,6 +57,6 @@ func _try_interact() -> void:
     var result := get_world_3d().direct_space_state.intersect_ray(query)
     if result.is_empty():
         return
-    var collider: Object = result.get("collider")
+    var collider := result.get("collider") as Node
     if collider and collider.is_in_group("interactable") and collider.has_method("interact"):
         collider.interact(self)
