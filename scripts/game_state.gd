@@ -3,6 +3,8 @@ extends Node
 signal state_changed
 
 const SAVE_PATH := "user://nexus_ideal_world_save.json"
+var health: int = MAX_HEALTH
+var knockout_pending := false
 var quest_stage: int = 0
 var fragments_collected: int = 0
 var collected_fragment_ids: Array[int] = []
@@ -30,6 +32,13 @@ func collect_fragment(fragment_id: int) -> bool:
     save_game(saved_position)
     return true
 
+func damage_player(amount: int) -> void:
+    health = maxi(0, health - maxi(0, amount))
+    if health <= 0:
+        health = MAX_HEALTH
+        knockout_pending = true
+    state_changed.emit()
+
 func get_quest_text() -> String:
     match quest_stage:
         0:
@@ -49,6 +58,7 @@ func save_game(player_position: Vector3) -> void:
         "fragments_collected": fragments_collected,
         "collected_fragment_ids": collected_fragment_ids,
         "inventory": inventory,
+        "health": health,
         "player_position": [player_position.x, player_position.y, player_position.z]
     }
     var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -79,6 +89,7 @@ func load_game() -> bool:
         collected_fragment_ids.append(int(fragment_id))
     fragments_collected = clampi(collected_fragment_ids.size(), 0, 3)
     inventory = data.get("inventory", {})
+    health = clampi(int(data.get("health", MAX_HEALTH)), 1, MAX_HEALTH)
     var position_data: Array = data.get("player_position", [0.0, 1.2, 5.0])
     if position_data.size() == 3:
         saved_position = Vector3(float(position_data[0]), float(position_data[1]), float(position_data[2]))
@@ -90,6 +101,8 @@ func reset_progress() -> void:
     fragments_collected = 0
     collected_fragment_ids.clear()
     inventory.clear()
+    health = MAX_HEALTH
+    knockout_pending = false
     saved_position = Vector3(0, 1.2, 5)
     if FileAccess.file_exists(SAVE_PATH):
         DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
