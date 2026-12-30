@@ -4,9 +4,9 @@ extends CharacterBody3D
 @export var sprint_speed: float = 8.0
 @export var jump_velocity: float = 4.5
 @export var mouse_sensitivity: float = 0.002
-
+@export var interaction_distance: float = 4.5
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-var camera_pitch: float = 0.0
+var camera_pitch: float = deg_to_rad(-8.0)
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 
 func _ready() -> void:
@@ -19,25 +19,38 @@ func _unhandled_input(event: InputEvent) -> void:
         Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         rotate_y(-event.relative.x * mouse_sensitivity)
-        camera_pitch = clamp(camera_pitch - event.relative.y * mouse_sensitivity, deg_to_rad(-75), deg_to_rad(75))
+        camera_pitch = clamp(camera_pitch - event.relative.y * mouse_sensitivity, deg_to_rad(-70), deg_to_rad(35))
         camera.rotation.x = camera_pitch
 
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y -= gravity * delta
-
     if Input.is_action_just_pressed("jump") and is_on_floor():
         velocity.y = jump_velocity
-
     var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var direction := (transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
     var speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
-
-    if direction:
-        velocity.x = direction.x * speed
-        velocity.z = direction.z * speed
+    var acceleration := 24.0 if is_on_floor() else 9.0
+    if direction.length() > 0.0:
+        velocity.x = move_toward(velocity.x, direction.x * speed, acceleration * delta)
+        velocity.z = move_toward(velocity.z, direction.z * speed, acceleration * delta)
     else:
-        velocity.x = move_toward(velocity.x, 0.0, speed)
-        velocity.z = move_toward(velocity.z, 0.0, speed)
-
+        velocity.x = move_toward(velocity.x, 0.0, acceleration * delta)
+        velocity.z = move_toward(velocity.z, 0.0, acceleration * delta)
     move_and_slide()
+    if Input.is_action_just_pressed("interact"):
+        _try_interact()
+    if Input.is_action_just_pressed("save_game"):
+        GameState.save_game(global_position)
+
+func _try_interact() -> void:
+    var origin := camera.global_position
+    var target := origin + (-camera.global_transform.basis.z * interaction_distance)
+    var query := PhysicsRayQueryParameters3D.create(origin, target)
+    query.exclude = [get_rid()]
+    var result := get_world_3d().direct_space_state.intersect_ray(query)
+    if result.is_empty():
+        return
+    var collider: Object = result.get("collider")
+    if collider and collider.is_in_group("interactable") and collider.has_method("interact"):
+        collider.interact(self)
